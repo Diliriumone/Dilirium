@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dilirium - Psychological Horror Shooter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #080808;
+            --text-color: #e0e0e0;
+            --accent-color: #ff3333;
+            --accent-hover: #cc0000;
+            --card-bg: #121212;
+            --modal-bg: rgba(0, 0, 0, 0.98);
+            --header-bg: rgba(8, 8, 8, 0.9);
+            --overlay: rgba(255, 51, 51, 0.1);
+        }
+
+        /* Улучшенная Светлая Тема: Стерильный Хоррор */
+        body.light-theme {
+            --bg-color: #f0f0f0;
+            --text-color: #1a1a1a;
+            --accent-color: #990000;
+            --accent-hover: #660000;
+            --card-bg: #ffffff;
+            --modal-bg: rgba(240, 240, 240, 0.98);
+            --header-bg: rgba(240, 240, 240, 0.9);
+            --overlay: rgba(153, 0, 0, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Roboto', sans-serif;
+            overflow: hidden;
+            line-height: 1.6;
+            transition: background-color 0.6s ease;
+        }
+
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: var(--accent-color); border-radius: 10px; }
+
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 50px; position: fixed; width: 100%; top: 0; z-index: 1000;
+            background: var(--header-bg); backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .logo { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.8rem; color: var(--accent-color); }
+
+        .nav-btns { display: flex; gap: 15px; }
+
+        button {
+            background: none; border: 2px solid var(--accent-color); color: var(--accent-color);
+            padding: 10px 20px; cursor: pointer; font-size: 14px; font-weight: 700;
+            text-transform: uppercase; transition: 0.3s;
+        }
+
+        button:hover { background: var(--accent-color); color: #fff; box-shadow: 0 0 15px var(--accent-color); }
+
+        /* Модальные окна */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--modal-bg); z-index: 9999; display: flex;
+            flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; padding: 40px; transition: opacity 0.6s ease;
+        }
+
+        .modal.hidden { opacity: 0; pointer-events: none; }
+        .modal h1 { font-family: 'Montserrat', sans-serif; font-size: 3rem; color: var(--accent-color); margin-bottom: 20px; }
+        .modal p { max-width: 700px; margin-bottom: 30px; font-size: 1.2rem; }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh; display: flex; flex-direction: column; justify-content: center;
+            align-items: center; text-align: center; position: relative;
+        }
+
+        .hero-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, var(--overlay) 0%, var(--bg-color) 80%);
+            z-index: -1;
+        }
+
+        .glitch {
+            font-family: 'Montserrat', sans-serif; font-size: 8rem; font-weight: 900;
+            text-transform: uppercase; position: relative; letter-spacing: -3px;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .description { max-width: 800px; margin: 20px auto; padding: 20px; font-size: 1.2rem; font-weight: 300; }
+
+        /* Кнопки действий */
+        .cta-group { display: flex; gap: 20px; margin-top: 30px; }
+        .btn-main { padding: 20px 40px; font-size: 1.2rem; background: var(--accent-color); color: #fff; }
+        .btn-donate { border-color: #0088cc; color: #0088cc; }
+        .btn-donate:hover { background: #0088cc; box-shadow: 0 0 20px #0088cc; }
+
+        /* Секции */
+        section { padding: 100px 10%; opacity: 0; transform: translateY(50px); transition: 1s ease; }
+        section.visible { opacity: 1; transform: translateY(0); }
+
+        .section-title { font-family: 'Montserrat', sans-serif; font-size: 3rem; margin-bottom: 50px; text-align: center; }
+
+        /* Системные требования */
+        .sys-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .sys-card { background: var(--card-bg); padding: 30px; border: 1px solid rgba(255,255,255,0.05); border-radius: 4px; }
+        .sys-card h3 { color: var(--accent-color); margin-bottom: 20px; text-transform: uppercase; }
+        .sys-card ul { list-style: none; }
+        .sys-card ul li { margin-bottom: 12px; border-bottom: 1px solid rgba(128,128,128,0.1); padding-bottom: 5px; }
+        .sys-card b { color: var(--accent-color); }
+
+        /* Политика конфиденциальности */
+        .privacy-box { background: var(--card-bg); padding: 40px; font-size: 0.9rem; max-height: 300px; overflow-y: auto; border: 1px dotted var(--accent-color); }
+
+        footer { padding: 50px; text-align: center; border-top: 1px solid rgba(128,128,128,0.1); }
+    </style>
+</head>
+<body>
+
+    <div id="modal-18" class="modal">
+        <h1 data-t="age_title">ВНИМАНИЕ 18+</h1>
+        <p data-t="age_desc">Этот проект содержит сцены экстремального насилия, ненормативную лексику и деструктивный контент. Продолжая, вы подтверждаете свое совершеннолетие.</p>
+        <div class="nav-btns">
+            <button onclick="showEpilepsy()" data-t="yes">Мне есть 18</button>
+            <button onclick="rickroll()" data-t="no">Нет</button>
+        </div>
+    </div>
+
+    <div id="modal-epi" class="modal hidden">
+        <h1 data-t="epi_title">ПРЕДУПРЕЖДЕНИЕ</h1>
+        <p data-t="epi_desc">Игра содержит интенсивные вспышки света, быстрые смены кадров и визуальные эффекты, которые могут спровоцировать приступы у людей с фоточувствительной эпилепсией. Вы берете ответственность на себя.</p>
+        <button onclick="enterSite()" data-t="understand">Я понимаю, войти</button>
+    </div>
+
+    <header>
+        <div class="logo">DILIRIUM</div>
+        <div class="nav-btns">
+            <button onclick="toggleTheme()" id="t-theme">Светлая тема</button>
+            <button onclick="changeLang()" id="t-lang">EN</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero visible">
+            <div class="hero-bg"></div>
+            <h1 class="glitch">Dilirium</h1>
+            <p class="description" data-t="main_desc">
+                Dilirium — это психологический хоррор-шутер нового поколения. Забудьте о правилах: здесь механики меняются на ходу, а игра активно издевается над вашим восприятием. Готовы ли вы столкнуться с рофлами, которые убивают, и сюрреализмом, который сводит с ума?
+            </p>
+            <div class="cta-group">
+                <button class="btn-main" onclick="window.location.href='#'" data-t="download">Скачать v.1.4.2</button>
+                <button class="btn-donate" onclick="window.location.href='https://t.me/send?start=IV55Ucu6ACuu'" data-t="donate">Поддержать (TON)</button>
+            </div>
+            <div style="margin-top: 15px; font-size: 0.8rem; opacity: 0.6;">
+                <span data-t="last_upd">Последнее обновление:</span> <span id="date-now">08.04.2026</span>
+            </div>
+        </section>
+
+        <section id="sys-req">
+            <h2 class="section-title" data-t="sys_title">Технические данные</h2>
+            <div class="sys-grid">
+                <div class="sys-card">
+                    <h3 data-t="min_title">Минимальные</h3>
+                    <ul>
+                        <li><b>OS:</b> Windows 10 x64</li>
+                        <li><b>CPU:</b> Intel i5-6600K / Ryzen 5 1600</li>
+                        <li><b>RAM:</b> 12 GB RAM</li>
+                        <li><b>GPU:</b> GTX 1060 (6GB) / RX 580</li>
+                        <li><b>DirectX:</b> Version 11</li>
+                        <li><b>Storage:</b> 30 GB SSD</li>
+                    </ul>
+                </div>
+                <div class="sys-card">
+                    <h3 data-t="rec_title">Рекомендуемые</h3>
+                    <ul>
+                        <li><b>OS:</b> Windows 11 x64</li>
+                        <li><b>CPU:</b> Intel i7-10700K / Ryzen 7 5800X</li>
+                        <li><b>RAM:</b> 24 GB RAM</li>
+                        <li><b>GPU:</b> RTX 3070 / RX 6800</li>
+                        <li><b>DirectX:</b> Version 12 (Ultimate)</li>
+                        <li><b>Storage:</b> 30 GB NVMe SSD</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="privacy">
+            <h2 class="section-title" data-t="priv_title">Политика конфиденциальности</h2>
+            <div class="privacy-box" data-t="priv_text">
+                Мы уважаем вашу анонимность. Dilirium не собирает личные данные, такие как имена, адреса или почты. Однако, для улучшения игрового процесса, игра может отправлять анонимные отчеты об ошибках и телеметрию производительности. Все данные зашифрованы. Мы не передаем информацию третьим лицам, кроме случаев, когда этого требует здравый смысл (или наше безумие). Устанавливая игру, вы соглашаетесь с тем, что Dilirium — это художественное произведение, и разработчики не несут ответственности за ваши сны после прохождения.
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Dilirium Dev Team. <span data-t="rights">Все права защищены.</span></p>
+    </footer>
+
+    <script>
+        const translations = {
+            ru: {
+                age_title: "ВНИМАНИЕ 18+",
+                age_desc: "Этот проект содержит сцены экстремального насилия, ненормативную лексику и деструктивный контент. Продолжая, вы подтверждаете свое совершеннолетие.",
+                yes: "Мне есть 18", no: "Нет",
+                epi_title: "ПРЕДУПРЕЖДЕНИЕ",
+                epi_desc: "Игра содержит интенсивные вспышки света, быстрые смены кадров и визуальные эффекты, которые могут спровоцировать приступы у людей с фоточувствительной эпилепсией.",
+                understand: "Я понимаю, войти",
+                main_desc: "Dilirium — это психологический хоррор-шутер нового поколения. Забудьте о правилах: здесь механики меняются на ходу, а игра активно издевается над вашим восприятием.",
+                download: "Скачать v.1.4.2",
+                donate: "Поддержать (TON)",
+                last_upd: "Последнее обновление:",
+                sys_title: "Технические данные",
+                min_title: "Минимальные",
+                rec_title: "Рекомендуемые",
+                priv_title: "Политика конфиденциальности",
+                priv_text: "Мы уважаем вашу анонимность. Dilirium не собирает личные данные... (подробный текст выше)",
+                rights: "Все права защищены.",
+                theme: "Светлая тема",
+                lang: "EN"
+            },
+            en: {
+                age_title: "WARNING 18+",
+                age_desc: "This project contains scenes of extreme violence, strong language, and disturbing content. By continuing, you confirm you are of legal age.",
+                yes: "I am 18+", no: "No",
+                epi_title: "EPILEPSY WARNING",
+                epi_desc: "The game contains intense light flashes, rapid frame changes, and visual effects that may trigger seizures in people with photosensitive epilepsy.",
+                understand: "I understand, enter",
+                main_desc: "Dilirium is a next-gen psychological horror shooter. Forget the rules: mechanics change on the fly, and the game actively trolls your perception.",
+                download: "Download v.1.4.2",
+                donate: "Support (TON)",
+                last_upd: "Last Update:",
+                sys_title: "Technical Specs",
+                min_title: "Minimum",
+                rec_title: "Recommended",
+                priv_title: "Privacy Policy",
+                priv_text: "We respect your anonymity. Dilirium does not collect personal data like names or emails. However, for gameplay improvements, anonymous crash reports may be sent.",
+                rights: "All rights reserved.",
+                theme: "Light Theme",
+                lang: "RU"
+            }
+        };
+
+        let currentLang = 'ru';
+
+        function changeLang() {
+            currentLang = currentLang === 'ru' ? 'en' : 'ru';
+            document.querySelectorAll('[data-t]').forEach(el => {
+                const key = el.getAttribute('data-t');
+                el.innerText = translations[currentLang][key];
+            });
+            document.getElementById('t-lang').innerText = translations[currentLang].lang;
+            document.getElementById('t-theme').innerText = translations[currentLang].theme;
+        }
+
+        function showEpilepsy() {
+            document.getElementById('modal-18').classList.add('hidden');
+            document.getElementById('modal-epi').classList.remove('hidden');
+        }
+
+        function enterSite() {
+            document.getElementById('modal-epi').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        function rickroll() { window.location.href = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"; }
+
+        function toggleTheme() {
+            document.body.classList.toggle('light-theme');
+        }
+
+        // Анимация появления при скролле
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.2 });
+
+        document.querySelectorAll('section').forEach(section => observer.observe(section));
+
+        // Параллакс фона
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            document.querySelector('.hero-bg').style.transform = `translate(-${x * 20}px, -${y * 20}px)`;
+        });
+    </script>
+</body>
+</html>
